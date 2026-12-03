@@ -137,9 +137,6 @@ export const ReceiptPrint: React.FC<ReceiptPrintProps> = ({
           {/* Rekening Bank */}
           <div className="py-2 border-b border-black text-xs sm:text-sm font-black flex items-center justify-between">
             <span>Rekening Pembayaran : {STORE_INFO.rekeningText}</span>
-            <span className="text-xs font-bold uppercase tracking-wider">
-              Status : {transaction.paymentMethod === "Tunai" ? "LUNAS (TUNAI)" : "KREDIT / TRANSFER"}
-            </span>
           </div>
 
           {/* Tabel Line Items A4 */}

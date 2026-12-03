@@ -56,7 +56,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Tunai");
   const [cashInput, setCashInput] = useState<string>("");
-  const [selectedBank, setSelectedBank] = useState<"BCA" | "Mandiri" | "BRI">("BCA");
+  const [selectedBank, setSelectedBank] = useState<"BRI" | "BCA" | "Mandiri">("BRI");
   const [completedTx, setCompletedTx] = useState<Transaction | null>(null);
   const [paperSize, setPaperSize] = useState<PrintPaperType>(activePrintPaper);
 
@@ -387,7 +387,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           {paymentMethod === "Transfer Bank" && (
             <div className="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
               <div className="flex gap-2">
-                {(["BCA", "Mandiri", "BRI"] as const).map((bank) => (
+                {(["BRI", "BCA", "Mandiri"] as const).map((bank) => (
                   <button
                     key={bank}
                     type="button"
@@ -406,8 +406,13 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                   <p className="text-xs text-slate-500 font-bold">
                     Transfer Bank {selectedBank}
                   </p>
+                  {selectedBank === "BRI" && (
+                    <p className="text-sm font-black text-slate-900 font-mono mt-0.5">
+                      0151-0103-1715-508
+                    </p>
+                  )}
                   <p className="text-xs font-bold text-emerald-700 mt-1">
-                    a.n. CV Banong Farms Indonesia
+                    a.n. CV. Banong Farms Ajibarang
                   </p>
                 </div>
                 <div className="text-right">
