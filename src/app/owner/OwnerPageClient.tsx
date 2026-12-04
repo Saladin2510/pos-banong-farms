@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { LogOut, Receipt, ShieldCheck } from "lucide-react";
+import { LogOut, Receipt, Settings, ShieldCheck } from "lucide-react";
 import { AuthUserProfile } from "@/lib/supabase/config";
 import { Product, Transaction } from "@/types/pos";
 import { INITIAL_PRODUCTS, INITIAL_TRANSACTIONS } from "@/data/initialData";
@@ -11,6 +11,7 @@ import { HpLogo } from "@/components/HpLogo";
 import { OwnerDashboard } from "@/components/OwnerDashboard";
 import { ProductModal } from "@/components/ProductModal";
 import { ReceiptPrint, PrintPaperType } from "@/components/ReceiptPrint";
+import { ReceiptSettingsModal } from "@/components/ReceiptSettingsModal";
 
 const STORAGE_KEYS = {
   PRODUCTS: "cb_banong_products_v3",
@@ -23,6 +24,7 @@ export default function OwnerPageClient({ user }: { user: AuthUserProfile }) {
     useState<Transaction[]>(INITIAL_TRANSACTIONS);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
+  const [isReceiptSettingsOpen, setIsReceiptSettingsOpen] = useState(false);
   const [activePrintTx, setActivePrintTx] = useState<Transaction | null>(
     INITIAL_TRANSACTIONS[0] || null
   );
@@ -116,6 +118,14 @@ export default function OwnerPageClient({ user }: { user: AuthUserProfile }) {
         </div>
 
         <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setIsReceiptSettingsOpen(true)}
+            className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition cursor-pointer"
+          >
+            <Settings className="w-4 h-4 text-emerald-600" />
+            <span>Pengaturan Nota</span>
+          </button>
           <Link
             href="/?mode=transactions"
             className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-sm transition"
@@ -157,6 +167,11 @@ export default function OwnerPageClient({ user }: { user: AuthUserProfile }) {
         onClose={() => setIsProductModalOpen(false)}
         onSaveProduct={handleSaveProduct}
         onDeleteProduct={handleDeleteProduct}
+      />
+
+      <ReceiptSettingsModal
+        isOpen={isReceiptSettingsOpen}
+        onClose={() => setIsReceiptSettingsOpen(false)}
       />
 
       <div id="print-only-root" aria-hidden="true">

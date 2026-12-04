@@ -27,6 +27,7 @@ import {
   RefreshCw,
   RotateCcw,
   Search,
+  Settings,
   ShoppingCart,
   Sparkles,
   Store,
@@ -73,6 +74,7 @@ import { ProductCatalogView } from "@/components/ProductCatalogView";
 import { TransactionHistoryView } from "@/components/TransactionHistoryView";
 import { ReceiptPrint, PrintPaperType } from "@/components/ReceiptPrint";
 import { CloudDbModal } from "@/components/CloudDbModal";
+import { ReceiptSettingsModal } from "@/components/ReceiptSettingsModal";
 import { fetchPosDataFromCloud, syncPosDataToCloud } from "@/lib/cloudDb";
 import { AuthUserProfile } from "@/lib/supabase/config";
 
@@ -188,6 +190,7 @@ export default function PosPage() {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [isPendingModalOpen, setIsPendingModalOpen] = useState(false);
   const [isCloudModalOpen, setIsCloudModalOpen] = useState(false);
+  const [isReceiptSettingsOpen, setIsReceiptSettingsOpen] = useState(false);
   const [dbSource, setDbSource] = useState<"SUPABASE_CLOUD" | "SERVER_API" | "LOCAL">(
     "SERVER_API"
   );
@@ -588,8 +591,10 @@ export default function PosPage() {
   const handleConfirmPayment = (
     method: PaymentMethod,
     amountPaid: number,
-    changeAmount: number
+    changeAmount: number,
+    note?: string
   ): Transaction => {
+    const finalNote = note !== undefined ? note : globalNote;
     const newTx: Transaction = {
       id: `tx-${Date.now()}`,
       invoiceNo: nextInvoiceNo,
@@ -599,7 +604,7 @@ export default function PosPage() {
       customerName,
       tableNumber,
       orderType,
-      globalNote,
+      globalNote: finalNote,
       items: cart,
       subtotal: cartSummary.subtotal,
       totalDiscount: cartSummary.totalDiscount,
@@ -904,8 +909,19 @@ export default function PosPage() {
           )}
         </div>
 
-        {/* Right Side: Notification Icon, Single Active Cashier Name, Logout */}
+        {/* Right Side: Settings, Notification Icon, Single Active Cashier Name, Logout */}
         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          {/* Quick Receipt & Store Settings Button */}
+          <button
+            type="button"
+            onClick={() => setIsReceiptSettingsOpen(true)}
+            title="Pengaturan Data Nota, Alamat & Rekening Toko"
+            className="p-2 rounded-xl text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 transition border border-transparent hover:border-emerald-200 min-w-[36px] min-h-[36px] flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <Settings className="w-4 h-4 sm:w-5 sm:h-5" />
+            <span className="hidden xl:inline text-xs font-extrabold">Pengaturan</span>
+          </button>
+
           {/* Notification / Pending Orders Icon with Badge (Hanya untuk Kasir) */}
           {authUser?.role !== "OWNER" && (
             <button
@@ -1080,6 +1096,19 @@ export default function PosPage() {
                 >
                   <Receipt className="w-5 h-5 text-emerald-600" />
                   <span>Riwayat Transaksi</span>
+                </button>
+
+                {/* 5. Menu Pengaturan Nota & Data Toko (Dapat diakses oleh Admin & Kasir) */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSidebarOpen(false);
+                    setIsReceiptSettingsOpen(true);
+                  }}
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition cursor-pointer text-slate-600 hover:bg-emerald-50 hover:text-emerald-800"
+                >
+                  <Settings className="w-5 h-5 text-emerald-600" />
+                  <span>Pengaturan Nota &amp; Toko</span>
                 </button>
               </nav>
             </div>
@@ -1693,6 +1722,7 @@ export default function PosPage() {
         totalDiscount={cartSummary.totalDiscount}
         taxAmount={cartSummary.taxAmount}
         nextInvoiceNo={nextInvoiceNo}
+        initialNote={globalNote}
         onConfirmPayment={handleConfirmPayment}
         activePrintPaper={activePrintPaper}
         onPaperChange={setActivePrintPaper}
@@ -1727,6 +1757,14 @@ export default function PosPage() {
         dbSource={dbSource}
         isSyncing={isSyncing}
         onTriggerSync={handleManualCloudSync}
+      />
+
+      <ReceiptSettingsModal
+        isOpen={isReceiptSettingsOpen}
+        onClose={() => setIsReceiptSettingsOpen(false)}
+        onSaved={() => {
+          showToast("✓ Pengaturan data nota & struk berhasil disimpan!");
+        }}
       />
 
       {/* =====================================================================

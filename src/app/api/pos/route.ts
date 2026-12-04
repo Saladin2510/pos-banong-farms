@@ -15,6 +15,7 @@ interface PosDatabaseState {
   products: Product[];
   transactions: Transaction[];
   heldOrders: HeldOrder[];
+  storeSettings?: Record<string, string>;
   updatedAt: string;
 }
 
@@ -26,6 +27,7 @@ async function readServerDb(): Promise<PosDatabaseState> {
       products: parsed.products?.length ? parsed.products : INITIAL_PRODUCTS,
       transactions: parsed.transactions || INITIAL_TRANSACTIONS,
       heldOrders: parsed.heldOrders || INITIAL_HELD_ORDERS,
+      storeSettings: parsed.storeSettings,
       updatedAt: parsed.updatedAt || new Date().toISOString(),
     };
   } catch {
@@ -82,6 +84,10 @@ export async function POST(req: NextRequest) {
       heldOrders: Array.isArray(body.heldOrders)
         ? body.heldOrders
         : current.heldOrders,
+      storeSettings:
+        body.storeSettings && typeof body.storeSettings === "object"
+          ? body.storeSettings
+          : current.storeSettings,
       updatedAt: new Date().toISOString(),
     };
 

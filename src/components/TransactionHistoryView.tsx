@@ -13,6 +13,7 @@ import {
   Printer,
   Receipt,
   Search,
+  Settings,
   UserCheck,
   Wallet,
   X,
@@ -20,6 +21,7 @@ import {
 import { PaymentMethod, Transaction } from "@/types/pos";
 import { formatDateTimeID, formatRupiah } from "@/utils/format";
 import { ReceiptPrint, PrintPaperType } from "./ReceiptPrint";
+import { ReceiptSettingsModal } from "./ReceiptSettingsModal";
 
 interface TransactionHistoryViewProps {
   transactions: Transaction[];
@@ -37,6 +39,7 @@ export const TransactionHistoryView: React.FC<TransactionHistoryViewProps> = ({
   const [filterCashier, setFilterCashier] = useState<string>("ALL");
   const [previewTx, setPreviewTx] = useState<Transaction | null>(null);
   const [paperSize, setPaperSize] = useState<PrintPaperType>("dot-matrix");
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   // Extract unique cashiers
   const cashiersList = useMemo(() => {
@@ -460,14 +463,26 @@ export const TransactionHistoryView: React.FC<TransactionHistoryViewProps> = ({
             </div>
 
             {/* Modal Footer: Action Buttons */}
-            <div className="p-4 bg-white border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={() => setPreviewTx(null)}
-                className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-bold transition cursor-pointer"
-              >
-                Tutup
-              </button>
+            <div className="p-4 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPreviewTx(null)}
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-bold transition cursor-pointer"
+                >
+                  Tutup
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsSettingsOpen(true)}
+                  className="px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer"
+                  title="Ubah nama toko, alamat, nomor rekening, atau catatan nota"
+                >
+                  <Settings className="w-3.5 h-3.5" />
+                  <span>Atur Data Nota</span>
+                </button>
+              </div>
 
               <button
                 type="button"
@@ -487,6 +502,11 @@ export const TransactionHistoryView: React.FC<TransactionHistoryViewProps> = ({
           </div>
         </div>
       )}
+
+      <ReceiptSettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+      />
     </div>
   );
 };

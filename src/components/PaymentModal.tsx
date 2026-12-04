@@ -17,6 +17,7 @@ import {
   getCartItemUnitBasePrice,
 } from "@/utils/format";
 import { ReceiptPrint, PrintPaperType } from "./ReceiptPrint";
+import { useStoreSettings } from "@/lib/storeSettings";
 
 interface PaymentModalProps {
   isOpen: boolean;
@@ -27,10 +28,12 @@ interface PaymentModalProps {
   totalDiscount: number;
   taxAmount: number;
   nextInvoiceNo: string;
+  initialNote?: string;
   onConfirmPayment: (
     method: PaymentMethod,
     amountPaid: number,
-    changeAmount: number
+    changeAmount: number,
+    note?: string
   ) => Transaction;
   activePrintPaper?: PrintPaperType;
   onPaperChange?: (paper: PrintPaperType) => void;
@@ -46,6 +49,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   totalDiscount,
   taxAmount,
   nextInvoiceNo,
+  initialNote = "",
   onConfirmPayment,
   activePrintPaper = "dot-matrix",
   onPaperChange,
@@ -53,9 +57,11 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const storeSettings = useStoreSettings();
 
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Tunai");
   const [cashInput, setCashInput] = useState<string>("");
+  const [noteInput, setNoteInput] = useState<string>("");
   const [selectedBank, setSelectedBank] = useState<"BRI" | "BCA" | "Mandiri">("BRI");
   const [completedTx, setCompletedTx] = useState<Transaction | null>(null);
   const [paperSize, setPaperSize] = useState<PrintPaperType>(activePrintPaper);
@@ -77,6 +83,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     if (isOpen) {
       setPaymentMethod("Tunai");
       setCashInput(String(grandTotal));
+      setNoteInput(initialNote || "");
       setCompletedTx(null);
       if (!dialog.open) {
         dialog.showModal();
@@ -145,7 +152,12 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
     const finalPaid = paymentMethod === "Tunai" ? numericPaid : grandTotal;
     const finalChange = paymentMethod === "Tunai" ? changeAmount : 0;
-    const newTx = onConfirmPayment(paymentMethod, finalPaid, finalChange);
+    const newTx = onConfirmPayment(
+      paymentMethod,
+      finalPaid,
+      finalChange,
+      noteInput.trim()
+    );
     setCompletedTx(newTx);
   };
 
@@ -408,11 +420,11 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                   </p>
                   {selectedBank === "BRI" && (
                     <p className="text-sm font-black text-slate-900 font-mono mt-0.5">
-                      0151-0103-1715-508
+                      {storeSettings.bankAccountNumber}
                     </p>
                   )}
                   <p className="text-xs font-bold text-emerald-700 mt-1">
-                    a.n. CV. Banong Farms Ajibarang
+                    a.n. {storeSettings.bankAccountHolder}
                   </p>
                 </div>
                 <div className="text-right">
@@ -424,6 +436,24 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               </div>
             </div>
           )}
+
+          {/* Input Keterangan Nota Manual */}
+          <div className="space-y-1.5">
+            <label
+              htmlFor="payment-note-input"
+              className="block text-xs font-bold uppercase tracking-wider text-slate-600"
+            >
+              Keterangan Nota (Opsional)
+            </label>
+            <input
+              id="payment-note-input"
+              type="text"
+              value={noteInput}
+              onChange={(e) => setNoteInput(e.target.value)}
+              placeholder="Tambahkan Keterangan ...."
+              className="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 transition"
+            />
+          </div>
 
           {/* Footer Action Buttons */}
           <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">

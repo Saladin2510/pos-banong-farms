@@ -1,6 +1,8 @@
+"use client";
+
 import React from "react";
 import { Transaction } from "@/types/pos";
-import { STORE_INFO } from "@/data/initialData";
+import { useStoreSettings } from "@/lib/storeSettings";
 import {
   formatAccountingNumber,
   formatDateTimeID,
@@ -26,6 +28,8 @@ export const ReceiptPrint: React.FC<ReceiptPrintProps> = ({
   paperSize = "dot-matrix",
   className = "",
 }) => {
+  const storeSettings = useStoreSettings();
+
   if (!transaction) return null;
 
   // Calculate total quantity of items
@@ -36,14 +40,14 @@ export const ReceiptPrint: React.FC<ReceiptPrintProps> = ({
     transaction.customerName.trim().length > 0 &&
     transaction.customerName.toLowerCase() !== "pembeli umum"
       ? transaction.customerName
-      : STORE_INFO.defaultCustomer;
+      : storeSettings.defaultCustomer;
 
   const addressDisplay =
     transaction.tableNumber &&
     transaction.tableNumber.trim().length > 0 &&
     transaction.tableNumber.toLowerCase() !== "ambil di toko"
       ? transaction.tableNumber
-      : STORE_INFO.defaultAddress;
+      : storeSettings.defaultAddress;
 
   const cashierDisplay =
     transaction.cashierName?.split(" ")[0]?.toUpperCase() || "ADMIN";
@@ -87,13 +91,13 @@ export const ReceiptPrint: React.FC<ReceiptPrintProps> = ({
                   FAKTUR PENJUALAN
                 </h1>
                 <div className="font-extrabold text-sm sm:text-base text-black uppercase">
-                  {STORE_INFO.name}
+                  {storeSettings.name}
                 </div>
                 <div className="text-xs text-black uppercase leading-normal">
-                  {STORE_INFO.address}
+                  {storeSettings.address}
                 </div>
                 <div className="text-xs text-black">
-                  Telp/WA: {STORE_INFO.phone}
+                  Telp/WA: {storeSettings.phone}
                 </div>
               </div>
             </div>
@@ -128,7 +132,7 @@ export const ReceiptPrint: React.FC<ReceiptPrintProps> = ({
                 <span className="w-24 shrink-0">Dept. / Kasir</span>
                 <span className="w-3 shrink-0 text-center">:</span>
                 <span className="font-semibold uppercase flex-1">
-                  {STORE_INFO.dept} / {cashierDisplay}
+                  {storeSettings.dept} / {cashierDisplay}
                 </span>
               </div>
             </div>
@@ -136,7 +140,7 @@ export const ReceiptPrint: React.FC<ReceiptPrintProps> = ({
 
           {/* Rekening Bank */}
           <div className="py-2 border-b border-black text-xs sm:text-sm font-black flex items-center justify-between">
-            <span>Rekening Pembayaran : {STORE_INFO.rekeningText}</span>
+            <span>Rekening Pembayaran : {storeSettings.rekeningText}</span>
           </div>
 
           {/* Tabel Line Items A4 */}
@@ -284,13 +288,13 @@ export const ReceiptPrint: React.FC<ReceiptPrintProps> = ({
             </div>
             <div className="space-y-14">
               <div>Penerima / Pembeli</div>
-              <div className="border-t border-black w-36 mx-auto pt-1 font-medium">( {customerDisplay.split(" ")[0]} )</div>
+              <div className="border-t border-black w-36 mx-auto pt-1 font-medium">( .................................... )</div>
             </div>
           </div>
 
           <div className="pt-2 border-t border-dashed border-black/80 flex items-center justify-between text-[10px] text-black">
-            <span>* Catatan: Barang yang sudah dibeli tidak dapat ditukar/dikembalikan kecuali ada perjanjian sebelumnya.</span>
-            <span>Lembar 1: Kantor/Kasir | Lembar 2: Pelanggan</span>
+            <span>{storeSettings.footerNote}</span>
+            <span>{storeSettings.copyLabel}</span>
           </div>
         </div>
       </div>
@@ -337,13 +341,13 @@ export const ReceiptPrint: React.FC<ReceiptPrintProps> = ({
                 FAKTUR PENJUALAN
               </h1>
               <div className="font-extrabold text-xs sm:text-sm text-black uppercase">
-                {STORE_INFO.name}
+                {storeSettings.name}
               </div>
               <div className="text-[9.5px] sm:text-[10.5px] text-black uppercase leading-snug">
-                {STORE_INFO.address}
+                {storeSettings.address}
               </div>
               <div className="text-[10px] sm:text-[11px] text-black">
-                Telp/WA: {STORE_INFO.phone}
+                Telp/WA: {storeSettings.phone}
               </div>
             </div>
           </div>
@@ -382,7 +386,7 @@ export const ReceiptPrint: React.FC<ReceiptPrintProps> = ({
                 <div className="flex items-start">
                   <span className="w-10 shrink-0">Dept.</span>
                   <span className="w-3 shrink-0 text-center">:</span>
-                  <span className="flex-1">{STORE_INFO.dept}</span>
+                  <span className="flex-1">{storeSettings.dept}</span>
                 </div>
                 <div className="flex items-start">
                   <span className="w-10 shrink-0">User</span>
@@ -400,7 +404,7 @@ export const ReceiptPrint: React.FC<ReceiptPrintProps> = ({
         <div className="mt-2 pt-1 border-t border-black">
           <div className="text-[11px] sm:text-[12px] font-black text-black">
             <span>Rekening : </span>
-            <span>{STORE_INFO.rekeningText}</span>
+            <span>{storeSettings.rekeningText}</span>
           </div>
         </div>
 
@@ -594,8 +598,8 @@ export const ReceiptPrint: React.FC<ReceiptPrintProps> = ({
             CATATAN / FOOTER NOTE DI BAGIAN PALING BAWAH FAKTUR
         =================================================================== */}
         <div className="mt-4 pt-1.5 border-t border-dashed border-black/60 flex items-center justify-between text-[9px] text-black">
-          <span>* Catatan: Barang yang sudah dibeli tidak dapat ditukar/dikembalikan kecuali ada perjanjian sebelumnya.</span>
-          <span>Lembar 1: Kantor/Kasir | Lembar 2: Pelanggan</span>
+          <span>{storeSettings.footerNote}</span>
+          <span>{storeSettings.copyLabel}</span>
         </div>
       </div>
     );
@@ -626,13 +630,10 @@ export const ReceiptPrint: React.FC<ReceiptPrintProps> = ({
           <HpLogo size={is58mm ? "sm" : "md"} showText={false} />
         </div>
         <h1 className="font-sans font-black text-base tracking-tight text-slate-900">
-          {STORE_INFO.name}
+          {storeSettings.name}
         </h1>
-        <p className="font-sans text-[10px] font-bold text-slate-700">
-          {STORE_INFO.legalName}
-        </p>
-        <p className="text-[10px] text-slate-600 mt-0.5">{STORE_INFO.address}</p>
-        <p className="text-[10px] text-slate-600">WA/Telp: {STORE_INFO.phone}</p>
+        <p className="text-[10px] text-slate-600 mt-0.5">{storeSettings.address}</p>
+        <p className="text-[10px] text-slate-600">WA/Telp: {storeSettings.phone}</p>
       </div>
 
       {/* Meta Transaksi */}
@@ -763,10 +764,10 @@ export const ReceiptPrint: React.FC<ReceiptPrintProps> = ({
       {/* Footer & Verification Barcode */}
       <div className="text-center space-y-1.5 pt-1">
         <p className="font-sans font-bold text-[11px] text-slate-800">
-          Terima Kasih Telah Berbelanja di CV Banong Farms!
+          {storeSettings.thermalGreeting}
         </p>
         <p className="font-sans text-[10px] text-slate-500">
-          Barang yang sudah dibeli &amp; ditimbang telah diperiksa bersama.
+          {storeSettings.thermalFooterNote}
         </p>
 
         <div className="pt-2 flex flex-col items-center">
